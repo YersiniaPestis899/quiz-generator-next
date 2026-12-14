@@ -1,0 +1,11 @@
+# Vercel CLI でアップロードしないもの（.vercelignore としてプロジェクト直下に置く）
+.env
+.env.*
+!.env.example
+!.env.local.example
+.claude/
+.serena/
+.gitnexus/
+*.tsbuildinfo
+node_modules/
+.next/

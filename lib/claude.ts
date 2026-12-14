@@ -1,4 +1,5 @@
 import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
+import { awsCredentialsProvider } from '@vercel/oidc-aws-credentials-provider';
 import { QuizGenerationInput, Question, Answer } from './types';
 import { detectSpecialCategory, SPECIAL_CATEGORIES } from './specialCategories';
 
@@ -13,11 +14,8 @@ async function getBedrockClient() {
   if (!bedrockClient && typeof process !== 'undefined') {
     // 基本設定オブジェクト
     const clientConfig: any = { 
-      region: process.env.AWS_REGION || 'us-west-2',
-      credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || ''
-      }
+      region: 'us-east-1',
+      credentials: awsCredentialsProvider({ roleArn: process.env.AWS_ROLE_ARN! })
     };
     
     try {
@@ -83,7 +81,7 @@ export async function generateQuizWithClaude(input: QuizGenerationInput): Promis
     const maxTokens = Math.min(baseTokens + (numQuestions * tokensPerQuestion), 3500); // 上限も低く設定
     
     // AWS Bedrockを使用してClaude呼び出し
-    const modelId = 'anthropic.claude-3-5-sonnet-20241022-v2:0';
+    const modelId = 'global.anthropic.claude-sonnet-4-6';
     
     console.log('使用するモデル:', modelId);
     console.log('2択問題生成モードでAPIを呼び出します');
@@ -97,7 +95,6 @@ export async function generateQuizWithClaude(input: QuizGenerationInput): Promis
           anthropic_version: 'bedrock-2023-05-31',
           max_tokens: maxTokens,
           temperature: 0.1,
-          top_p: 0.999,
           messages: [
             { role: 'user', content: [{ type: 'text', text: prompt }] }
           ]

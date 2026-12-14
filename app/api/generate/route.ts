@@ -47,14 +47,10 @@ export async function POST(request: NextRequest) {
     }
     
     // AWS環境変数のチェック
-    const awsRegion = process.env.AWS_REGION;
-    const awsKey = process.env.AWS_ACCESS_KEY_ID;
-    const awsSecret = process.env.AWS_SECRET_ACCESS_KEY;
+    const awsRoleArn = process.env.AWS_ROLE_ARN;
     
     console.log('API: AWS環境変数チェック', {
-      region: awsRegion ? '設定あり' : '未設定',
-      accessKeyId: awsKey ? '設定あり' : '未設定',
-      secretAccessKey: awsSecret ? '設定あり' : '未設定'
+      roleArn: awsRoleArn ? '設定あり' : '未設定'
     });
     
     // 元クイズを参考にした「似たようなクイズ」作成モード

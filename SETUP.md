@@ -4,9 +4,7 @@
 
 ### 環境変数ステータス: ❌ 不足
 以下の環境変数が設定されていません:
-- AWS_REGION
-- AWS_ACCESS_KEY_ID
-- AWS_SECRET_ACCESS_KEY
+- AWS_ROLE_ARN
 - NEXT_PUBLIC_SUPABASE_URL
 - NEXT_PUBLIC_SUPABASE_ANON_KEY
 
@@ -21,9 +19,8 @@ npm install
 ### 2. 環境変数の設定
 `.env.local`ファイルに以下の変数を設定:
 ```
-AWS_REGION=us-east-1
-AWS_ACCESS_KEY_ID=あなたのAWSアクセスキー
-AWS_SECRET_ACCESS_KEY=あなたのAWSシークレットキー
+# VercelのOIDC連携で使うIAMロールのARN（AWSのアクセスキーは使いません）
+AWS_ROLE_ARN=arn:aws:iam::123456789012:role/your-vercel-bedrock-role
 NEXT_PUBLIC_SUPABASE_URL=あなたのSupabase URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY=あなたのSupabase匿名キー
 ```

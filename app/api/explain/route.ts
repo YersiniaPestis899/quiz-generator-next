@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
+import { awsCredentialsProvider } from '@vercel/oidc-aws-credentials-provider';
 
 // BedrockクライアントをシングルトンパターンでNode.js環境で初期化
 let bedrockClient: BedrockRuntimeClient | null = null;
@@ -8,22 +9,18 @@ function getBedrockClient() {
   if (!bedrockClient && typeof process !== 'undefined') {
     try {
       console.log('Bedrockクライアントを初期化します...', { 
-        region: process.env.AWS_REGION,
-        hasAccessKey: !!process.env.AWS_ACCESS_KEY_ID,
-        hasSecretKey: !!process.env.AWS_SECRET_ACCESS_KEY
+        region: 'us-east-1',
+        hasRoleArn: !!process.env.AWS_ROLE_ARN
       });
       
-      if (!process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) {
+      if (!process.env.AWS_ROLE_ARN) {
         console.error('AWS認証情報が不足しています');
         throw new Error('AWS認証情報が不足しています');
       }
       
       bedrockClient = new BedrockRuntimeClient({ 
-        region: process.env.AWS_REGION || 'us-west-2',
-        credentials: {
-          accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-          secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
-        }
+        region: 'us-east-1',
+        credentials: awsCredentialsProvider({ roleArn: process.env.AWS_ROLE_ARN })
       });
       
       console.log('Bedrockクライアントの初期化に成功しました');
@@ -111,7 +108,7 @@ export async function POST(request: NextRequest) {
     );
     
     // Claude 3.5 Sonnetを呼び出して詳細な説明を生成
-    const modelId = 'anthropic.claude-3-5-sonnet-20241022-v2:0';
+    const modelId = 'global.anthropic.claude-sonnet-4-6';
     console.log(`API: Bedrockモデル ${modelId} を呼び出しています`);
     
     const requestParams = {
@@ -122,7 +119,6 @@ export async function POST(request: NextRequest) {
         anthropic_version: 'bedrock-2023-05-31',
         max_tokens: 1000,
         temperature: 0.2,
-        top_p: 0.95,
         messages: [
           { role: 'user', content: [{ type: 'text', text: prompt }] }
         ]

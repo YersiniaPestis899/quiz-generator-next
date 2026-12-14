@@ -15,7 +15,7 @@ export async function GET() {
   }
   
   // AWS Bedrock構成検証
-  if (process.env.AWS_REGION && process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
+  if (process.env.AWS_ROLE_ARN) {
     isConfigured.aws = true;
   } else {
     warnings.push('AWS Bedrock接続が構成されていません。クイズ生成にテンプレートが使用されます。');
